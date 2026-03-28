@@ -12,6 +12,7 @@ import {
 } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
 import { router, useLocalSearchParams } from "expo-router";
+import AsyncStorage from "@react-native-async-storage/async-storage"; // ✅ Added
 
 export default function LoginScreen() {
   const params = useLocalSearchParams();
@@ -44,7 +45,7 @@ export default function LoginScreen() {
         : { phone: "+91" + phone, password: password };
 
       const response = await fetch(
-        `http://192.168.0.127:5000/api/auth${endpoint}`,
+        `http://192.168.10.36:5000/api/auth${endpoint}`,
         {
           method: "POST",
           headers: {
@@ -65,7 +66,12 @@ export default function LoginScreen() {
             params: { phone: "+91" + phone }
           });
         } else {
-          // Success: Pass the name from DB to the dashboard
+          // ✅ Save logged-in user info
+          await AsyncStorage.setItem("loggedInUser", JSON.stringify({
+            name: data.user?.name,
+            phone: "+91" + phone
+          }));
+
           router.replace({
             pathname: "/(tabs)",
             params: { userName: data.user?.name || "User" }
